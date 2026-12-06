@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jardín de lirios</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--line:rgba(255,255,255,.14);--tx:#f4eeee;--mut:#a39a9c;--rose:#e0306a;--crim:#b5173f;--yel:#e6e23a;--org:#e8821c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:dark;background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 Manrope,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 32px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:16px}
+h1{font:600 clamp(32px,5vw,52px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
+header p{margin:6px 0 0;color:var(--mut)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 14px Manrope,system-ui,sans-serif;color:var(--tx);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer}
+button.main{background:var(--crim);border-color:var(--rose)}
+button:hover{border-color:var(--rose)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px}
+.stage{position:relative;aspect-ratio:4/3;min-height:340px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mut);pointer-events:none}
+aside{border-top:1px solid var(--line)}
+section{padding:16px 0;border-bottom:1px solid var(--line)}
+h2{font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
+.big{font:600 56px/1 "Cormorant Garamond",Georgia,serif;color:var(--rose)}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.row span:last-child{font-weight:600}
+.bar{height:3px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--crim),var(--org),var(--yel));transition:width .8s}
+.week{display:flex;align-items:flex-end;gap:8px;height:84px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;font-size:12px;color:var(--mut)}
+.week b{display:block;width:100%;background:linear-gradient(0deg,var(--crim),var(--rose));border-radius:2px 2px 0 0}
+.var{display:flex;align-items:center;gap:10px;margin-top:10px}
+.var i{width:14px;height:14px;border-radius:50%;flex:none}
+.var small{margin-left:auto;color:var(--mut)}
+label{display:flex;justify-content:space-between;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--rose);margin:8px 0 0}
+@media(max-width:860px){main{grid-template-columns:1fr}.stage{aspect-ratio:4/5}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Jardín de lirios</h1>
+      <p>Invernadero norte, sector 3</p>
+    </div>
+    <div class="btns">
+      <button class="main" id="plant">Plantar lirio</button>
+      <button id="reset">Reiniciar jardín</button>
+    </div>
+  </header>
+  <main>
+    <div class="stage">
+      <canvas id="stage" aria-label="Lirios carmesí floreciendo sobre fondo negro" role="img"></canvas>
+      <div class="hint">Toca el jardín para plantar un lirio ahí</div>
+    </div>
+    <aside>
+      <section>
+        <h2>Lirios en flor</h2>
+        <div class="big" id="count">4</div>
+        <div class="row"><span>Capullos por abrir</span><span>3</span></div>
+      </section>
+      <section>
+        <h2>Condiciones</h2>
+        <div class="row" style="margin-top:0"><span>Humedad del suelo</span><span id="vHum"></span></div><div class="bar"><i id="bHum"></i></div>
+        <div class="row"><span>Luz diaria</span><span id="vLuz"></span></div><div class="bar"><i id="bLuz"></i></div>
+        <div class="row"><span>Temperatura</span><span id="vTem"></span></div><div class="bar"><i id="bTem"></i></div>
+        <div class="row"><span>Próximo riego</span><span id="vRie"></span></div>
+      </section>
+      <section>
+        <h2>Floración de la semana</h2>
+        <div class="week" id="week"></div>
+      </section>
+      <section>
+        <h2>Variedades</h2>
+        <div class="var"><i style="background:#c8174f"></i>Stargazer<small>2</small></div>
+        <div class="var"><i style="background:#f0a020"></i>Tigre<small>1</small></div>
+        <div class="var"><i style="background:#f1e6e6"></i>Casa Blanca<small>1</small></div>
+      </section>
+      <section style="border:0">
+        <label for="wind">Viento <span id="wv">30%</span></label>
+        <input type="range" id="wind" min="0" max="100" value="30">
+      </section>
+    </aside>
+  </main>
+</div>
+<script>
+(function(){
+var cv=document.getElementById('stage'),cx=cv.getContext('2d');
+var W=0,H=0,dpr=1,bg=null,wind=.3;
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- un pétalo: degradado carmesí, pecas oscuras y borde velludo ---------- */
+function petal(g,ang,len,wid,R){
+  g.save();g.rotate(ang);
+  var N=36,ph=R()*6;
+  function w(t){return wid*Math.sin(Math.PI*Math.pow(t,.7))*(1-.1*t)}
+  function wv(t){return Math.sin(t*7+ph)*len*.025*t}
+  var top=[],bot=[],k,t;
